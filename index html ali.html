@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Finance Story — Catatan Keuangan</title>
+<style>
+:root {
+  --navy: #52745d;
+  --navy2: #385b43;
+  --blue: #a9c5a5;
+  --blue2: #e6efe1;
+  --cream: #f8f5e9;
+  --paper: #fffdf6;
+  --ink: #354638;
+  --muted: #829080;
+  --green: #83b58e;
+  --coral: #e9a095;
+  --gold: #e9c77e;
+  --line: #e6e9dc;
+  --shadow: 0 12px 30px rgba(65, 94, 67, .09);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #e8f0e3, #f8f5e9 55%, #f3eadb);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--ink);
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app {
+  display: grid;
+  grid-template-columns: 225px 1fr;
+  min-height: 100vh;
+  max-width: 1600px;
+  margin: auto;
+}
+.sidebar {
+  background: linear-gradient(180deg, #78977b, #385b43);
+  color: white;
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 5px 0 25px rgba(56, 91, 67, .12);
+}
+.brand { text-align: center; padding: 4px 0 12px; }
+.brand-mark {
+  font-size: 37px;
+  display: block;
+  filter: drop-shadow(0 5px 5px rgba(30, 60, 40, .2));
+}
+.brand h1 { font-size: 21px; line-height: 1.05; margin: 8px 0 0; letter-spacing: .2px; }
+.nav { display: grid; gap: 8px; }
+.nav button {
+  border: 0;
+  background: transparent;
+  color: #edf4ff;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  transition: .2s;
+}
+.nav button span { font-size: 20px; width: 25px; text-align: center; }
+.nav button:hover, .nav button.active {
+  background: #ffffff35;
+  box-shadow: inset 0 0 0 1px #ffffff22;
+}
+.side-note {
+  margin-top: auto;
+  text-align: center;
+  font-style: italic;
+  line-height: 1.6;
+  color: #e6f2e4;
+  padding: 18px 7px;
+  position: relative;
+  z-index: 1;
+}
+.side-deco { position: absolute; bottom: -25px; left: -20px; font-size: 90px; opacity: .13; }
+main { padding: 28px clamp(18px, 3vw, 42px) 42px; min-width: 0; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  gap: 16px;
+}
+.greeting h2 { font-size: clamp(23px, 3vw, 34px); margin: 0 0 5px; color: #456b50; }
+.greeting p { margin: 0; color: #617165; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.db-badge {
+  font-size: 12px;
+  background: #fffdf6;
+  border: 1px solid #d3dfcd;
+  color: #52745d;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.circle-btn, .avatar {
+  border: 1px solid #d3dfcd;
+  background: #fff;
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  box-shadow: 0 4px 12px rgba(56, 91, 67, .08);
+}
+.avatar { background: #e6efe1; font-size: 22px; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(230px, .8fr);
+  gap: 16px;
+  margin-bottom: 17px;
+}
+.balance-card {
+  background: linear-gradient(120deg, #dcebd8, #f7f8ed);
+  border: 1px solid #cbdcc5;
+  border-radius: 30px;
+  padding: 23px 25px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(83, 119, 82, .12);
+  min-height: 205px;
+}
+.balance-card:after {
+  content: "☁️  ✦  ☁️";
+  position: absolute;
+  right: 14px;
+  bottom: 5px;
+  font-size: 28px;
+  opacity: .65;
+}
+.eyebrow { font-size: 14px; color: #516958; font-weight: 700; }
+.balance {
+  font-size: clamp(29px, 4vw, 43px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin: 9px 0;
+  color: #385b43;
+}
+.balance-foot { color: #397c68; font-size: 14px; font-weight: 700; }
+.balance-art {
+  position: absolute;
+  right: 26px;
+  top: 18px;
+  font-size: 67px;
+  opacity: .85;
+  filter: drop-shadow(0 5px 5px rgba(60, 80, 40, .15));
+}
+.mini-stats { display: flex; gap: 12px; margin-top: 17px; flex-wrap: wrap; }
+.stat {
+  background: #fffdf6;
+  border: 1px solid #e6e9dc;
+  border-radius: 25px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 170px;
+  box-shadow: 0 9px 25px rgba(75, 100, 70, .08);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.stat:hover, .panel:hover, .goal-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 28px rgba(75, 100, 70, .13);
+}
+.stat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+}
+.income .stat-icon { background: #dff3e8; color: #398767; }
+.expense .stat-icon { background: #ffe4e0; color: #d96e67; }
+.stat small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+.stat strong { font-size: 16px; }
+.tip {
+  background: linear-gradient(140deg, #f7edcf, #fffaf0);
+  border: 1px solid #eadbb3;
+  border-radius: 25px;
+  padding: 20px;
+  box-shadow: 0 9px 25px rgba(75, 100, 70, .08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  min-height: 175px;
+}
+.tip .bulb { font-size: 31px; filter: drop-shadow(0 3px 3px rgba(180, 140, 40, .15)); }
+.tip h3 { margin: 7px 0; font-size: 18px; color: #65583b; }
+.tip p { margin: 0; line-height: 1.5; color: #695b4a; font-size: 14px; max-width: 230px; }
+.tip:after { content: "🌱"; position: absolute; right: 13px; bottom: 2px; font-size: 54px; opacity: .8; }
+.content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+.panel {
+  background: rgba(255, 253, 246, .96);
+  border: 1px solid #e6e9dc;
+  border-radius: 25px;
+  padding: 20px;
+  box-shadow: 0 9px 25px rgba(75, 100, 70, .08);
+  min-width: 0;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.panel-head h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #456b50;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.panel-head h3 span { font-size: 21px; }
+select, .field input, .field select {
+  border: 1px solid #d3dfcd;
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+}
+.chart-wrap { display: flex; align-items: center; gap: 20px; min-height: 190px; }
+.donut {
+  width: 154px;
+  height: 154px;
+  border-radius: 50%;
+  background: #e8edf4;
+  position: relative;
+  flex-shrink: 0;
+}
+.donut:after {
+  content: "";
+  position: absolute;
+  inset: 31px;
+  background: #fffdf6;
+  border-radius: 50%;
+}
+.donut-label {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+.legend { display: grid; gap: 13px; flex: 1; font-size: 13px; }
+.legend div { display: flex; justify-content: space-between; gap: 10px; }
+.legend b { font-weight: 700; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.goal-card {
+  background: linear-gradient(130deg, #e7efe1, #fffdf6);
+  border: 1px solid #d8e4d2;
+  border-radius: 23px;
+  padding: 15px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 190px;
+  transition: .25s ease;
+}
+.goal-art {
+  font-size: 57px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 5px 15px rgba(70, 100, 70, .07);
+}
+.goal-info { flex: 1; min-width: 0; }
+.goal-info h4 { margin: 0 0 8px; font-size: 16px; }
+.goal-info p { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.progress { height: 12px; background: #e5e9dc; border-radius: 30px; overflow: hidden; }
+.progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #83b58e, #b1c99a);
+  border-radius: 30px;
+  transition: width .4s ease;
+}
+.goal-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #47634d;
+}
+.transactions { grid-column: 1; }
+.transaction-list { display: grid; gap: 0; }
+.transaction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid #edf0e8;
+}
+.transaction:first-child { border-top: 0; }
+.tx-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 16px;
+  background: #e6efe1;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.tx-detail { flex: 1; min-width: 0; }
+.tx-detail strong { display: block; font-size: 14px; }
+.tx-detail small { color: var(--muted); font-size: 12px; }
+.tx-amount { font-weight: 800; font-size: 14px; white-space: nowrap; }
+.negative { color: #e36f6c; }
+.positive { color: #399477; }
+.quote {
+  grid-column: 2;
+  background: linear-gradient(120deg, #f3e9d3, #fff8eb);
+  border: 1px solid #eadfc4;
+  border-radius: 25px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  min-height: 190px;
+  overflow: hidden;
+  box-shadow: 0 9px 25px rgba(75, 100, 70, .08);
+}
+.quote-art { font-size: 70px; filter: drop-shadow(0 5px 5px rgba(100, 80, 40, .12)); }
+.quote p {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.4;
+  color: #52745d;
+  max-width: 250px;
+  text-align: center;
+  margin: 0;
+}
+.primary {
+  background: #52745d;
+  color: white;
+  border: 0;
+  border-radius: 15px;
+  padding: 10px 15px;
+  font-weight: 700;
+  box-shadow: 0 5px 13px rgba(56, 91, 67, .18);
+}
+.primary:hover { background: #385b43; }
+.soft-btn {
+  border: 1px solid #d3dfcd;
+  background: #fff;
+  color: #52745d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+.soft-btn:hover { background: #f2f7ef; }
+.page { display: none; }
+.page.active { display: block; animation: storyAppear .35s ease; }
+@keyframes storyAppear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section-title { font-size: 25px; color: #456b50; margin: 5px 0 5px; }
+.section-sub { color: var(--muted); margin: 0 0 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; color: #596b5c; font-weight: 700; }
+.field input, .field select { width: 100%; padding: 12px; }
+.field.full { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 9px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.empty { text-align: center; padding: 35px; color: var(--muted); }
+.summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 17px; }
+.summary-box { background: #eff6eb; border-radius: 17px; padding: 16px; }
+.summary-box small { color: var(--muted); }
+.summary-box strong { display: block; margin-top: 7px; font-size: 19px; }
+.settings-note { line-height: 1.7; color: #657367; margin-top: 14px; }
+.divider { border: 0; border-top: 1px solid #e6e9dc; margin: 22px 0; }
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #385b43;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: .25s;
+  z-index: 20;
+}
+.toast.show { opacity: 1; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 48, 34, .45);
+  display: none;
+  place-items: center;
+  padding: 18px;
+  z-index: 10;
+}
+.modal-backdrop.show { display: grid; }
+.modal {
+  background: #fffdf6;
+  border-radius: 23px;
+  padding: 22px;
+  width: min(440px, 100%);
+  box-shadow: 0 20px 60px rgba(20, 40, 25, .28);
+}
+.modal h3 { margin: 0 0 16px; color: #52745d; }
+@media(max-width: 900px) {
+  .app { grid-template-columns: 75px 1fr; }
+  .sidebar { padding: 20px 9px; }
+  .brand h1 { font-size: 0; }
+  .brand-mark { font-size: 30px; }
+  .nav button { justify-content: center; padding: 13px 5px; font-size: 0; }
+  .nav button span { font-size: 21px; }
+  .side-note { font-size: 0; }
+  .side-note:after { content: "✦"; font-size: 25px; }
+  .hero { grid-template-columns: 1fr; }
+  .tip { min-height: 125px; }
+  .content-grid { grid-template-columns: 1fr; }
+  .quote, .transactions { grid-column: 1; }
+}
+@media(max-width: 560px) {
+  main { padding: 20px 13px 30px; }
+  .topbar { align-items: flex-start; }
+  .greeting h2 { font-size: 23px; }
+  .top-actions { gap: 6px; }
+  .db-badge { display: none; }
+  .balance-card { padding: 19px; min-height: 185px; }
+  .balance-art { font-size: 48px; right: 15px; }
+  .balance { font-size: 32px; }
+  .mini-stats { gap: 8px; }
+  .stat { min-width: 140px; padding: 10px; }
+  .stat strong { font-size: 14px; }
+  .panel, .quote, .tip { padding: 16px; border-radius: 22px; }
+  .chart-wrap { gap: 13px; }
+  .donut { width: 125px; height: 125px; }
+  .donut:after { inset: 26px; }
+  .legend { font-size: 12px; }
+  .goal-card { padding: 12px; }
+  .goal-art { font-size: 43px; }
+  .summary-cards { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .quote p { font-size: 17px; }
+  .quote-art { font-size: 53px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">📖💰</span><h1>My Finance<br>Story</h1></div>
+    <nav class="nav">
+      <button class="active" data-page="home"><span>⌂</span>Beranda</button>
+      <button data-page="records"><span>▤</span>Catatan</button>
+      <button data-page="goals"><span>◎</span>Target</button>
+      <button data-page="reports"><span>▥</span>Laporan</button>
+      <button data-page="settings"><span>⚙</span>Pengaturan</button>
+    </nav>
+    <div class="side-note">Kelola hari ini,<br>untuk masa depan<br>yang lebih baik ✨</div>
+    <div class="side-deco">☁️</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="greeting">
+        <h2>Assalamu’alaikum!</h2>
+        <p>Selamat datang kembali, <strong id="userName">Teman</strong> 👋</p>
+      </div>
+      <div class="top-actions">
+        <span class="db-badge" id="dbStatus">● IndexedDB Aktif</span>
+        <button class="circle-btn" title="Notifikasi">♧</button>
+        <div class="avatar">🙂</div>
+      </div>
+    </header>
+
+    <section class="page active" id="home">
+      <div class="hero">
+        <div>
+          <div class="balance-card">
+            <div class="eyebrow">Saldo Saat Ini ◉</div>
+            <div class="balance" id="balance">Rp 0</div>
+            <div class="balance-foot" id="balanceNote">✨ Mulai catat perjalanan keuanganmu</div>
+            <div class="balance-art">💰</div>
+          </div>
+          <div class="mini-stats">
+            <div class="stat income"><div class="stat-icon">↓</div><div><small>Total Pemasukan</small><strong id="incomeTotal">Rp 0</strong></div></div>
+            <div class="stat expense"><div class="stat-icon">↑</div><div><small>Total Pengeluaran</small><strong id="expenseTotal">Rp 0</strong></div></div>
+          </div>
+        </div>
+        <aside class="tip"><div class="bulb">💡</div><h3>Tips Hari Ini!</h3><p>Catat setiap pengeluaran, sekecil apa pun itu ya! 😊</p></aside>
+      </div>
+      <div class="content-grid">
+        <section class="panel"><div class="panel-head"><h3><span>📊</span>Ringkasan Pengeluaran</h3><select id="chartMonth" aria-label="Pilih bulan"></select></div><div class="chart-wrap"><div class="donut"><div class="donut-label" id="donutLabel">Rp 0<br><small>Total</small></div></div><div class="legend" id="legend"></div></div></section>
+        <section class="panel"><div class="panel-head"><h3><span>🎯</span>Target Tabungan</h3><button class="soft-btn" data-goto="goals">Kelola</button></div><div class="goal-card"><div class="goal-art">🏞️</div><div class="goal-info"><h4 id="goalName">Liburan impian</h4><p><strong id="goalSaved">Rp 0</strong> / <span id="goalAmount">Rp 0</span></p><div class="progress"><span id="goalProgress"></span></div><div class="goal-bottom"><span id="goalPercent">0% terkumpul</span><span>🌱</span></div></div></div></section>
+        <section class="panel transactions"><div class="panel-head"><h3><span>🧾</span>Transaksi Terbaru</h3><button class="soft-btn" data-goto="records">Lihat Semua →</button></div><div class="transaction-list" id="recentList"></div></section>
+        <section class="quote"><div class="quote-art">🫙</div><p>Langkah kecil hari ini, adalah perubahan besar untuk nanti ✨</p></section>
+      </div>
+    </section>
+
+    <section class="page" id="records">
+      <h2 class="section-title">Catatan Keuangan 📒</h2>
+      <p class="section-sub">Setiap transaksi adalah bagian dari ceritamu.</p>
+      <section class="panel"><div class="panel-head"><h3>Daftar Transaksi</h3><button class="primary" id="openAdd">＋ Tambah Catatan</button></div><div id="allList"></div></section>
+    </section>
+
+    <section class="page" id="goals">
+      <h2 class="section-title">Target Tabungan 🌱</h2>
+      <p class="section-sub">Sedikit demi sedikit, tujuanmu semakin dekat.</p>
+      <section class="panel">
+        <div class="goal-card"><div class="goal-art">🏖️</div><div class="goal-info"><h4 id="goalNameLarge">Liburan impian</h4><p><strong id="goalSavedLarge">Rp 0</strong> terkumpul dari <span id="goalAmountLarge">Rp 0</span></p><div class="progress"><span id="goalProgressLarge"></span></div><div class="goal-bottom"><span id="goalPercentLarge">0%</span><span>Terus semangat! ✨</span></div></div></div>
+        <div style="height:18px"></div>
+        <div class="form-grid">
+          <div class="field"><label>Nama target</label><input id="goalInputName" placeholder="Contoh: Beli laptop"></div>
+          <div class="field"><label>Nominal target (Rp)</label><input id="goalInputAmount" type="number" min="1" placeholder="3000000"></div>
+          <div class="field full"><label>Tabungan terkumpul (Rp)</label><input id="goalInputSaved" type="number" min="0" placeholder="500000"></div>
+        </div>
+        <div class="form-actions"><button class="primary" id="saveGoal">Simpan Target</button></div>
+      </section>
+    </section>
+
+    <section class="page" id="reports">
+      <h2 class="section-title">Laporan Keuangan 📈</h2>
+      <p class="section-sub">Lihat ke mana uangmu pergi dan bagaimana kamu berkembang.</p>
+      <div class="summary-cards">
+        <div class="summary-box"><small>Seluruh pemasukan</small><strong id="reportIncome">Rp 0</strong></div>
+        <div class="summary-box"><small>Seluruh pengeluaran</small><strong id="reportExpense">Rp 0</strong></div>
+        <div class="summary-box"><small>Sisa saldo</small><strong id="reportBalance">Rp 0</strong></div>
+      </div>
+      <section class="panel"><div class="panel-head"><h3>Catatan kecil untukmu ✨</h3></div><p id="reportMessage" class="settings-note">Mulai tambahkan transaksi untuk melihat ringkasan keuanganmu.</p></section>
+    </section>
+
+    <section class="page" id="settings">
+      <h2 class="section-title">Pengaturan ⚙️</h2>
+      <p class="section-sub">Buat ruang keuangan ini terasa seperti milikmu.</p>
+      <section class="panel">
+        <div class="field"><label>Nama panggilan</label><input id="nameInput" placeholder="Namamu"></div>
+        <div class="form-actions"><button class="primary" id="saveName">Simpan Nama</button></div>
+        <hr class="divider">
+        <h3 style="margin:0 0 8px;color:#456b50;font-size:17px;">Cadangan &amp; Pemulihan Database 💾</h3>
+        <p class="settings-note" style="margin-top:0;">Seluruh data otomatis tersimpan di database browser (<strong>IndexedDB</strong>). Unduh file cadangan jika ingin memindahkan data ke perangkat lain.</p>
+        <div class="form-actions">
+          <button class="soft-btn" id="exportBtn">⬇ Ekspor Backup (.json)</button>
+          <button class="soft-btn" id="importBtn">⬆ Impor Backup (.json)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none">
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="panel-head"><h3 id="modalTitle">Tambah Catatan</h3><button class="soft-btn" id="closeModal">✕</button></div>
+    <form id="txForm">
+      <input type="hidden" id="txId">
+      <div class="form-grid">
+        <div class="field full"><label>Nama transaksi</label><input id="txTitle" required placeholder="Contoh: Makan siang"></div>
+        <div class="field"><label>Jenis transaksi</label><select id="txType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></div>
+        <div class="field"><label>Kategori</label><select id="txCategory"><option>Makan & Minum</option><option>Belanja</option><option>Transportasi</option><option>Pendidikan</option><option>Hiburan</option><option>Gaji</option><option>Hadiah</option><option>Lainnya</option></select></div>
+        <div class="field"><label>Nominal (Rp)</label><input id="txAmount" type="number" min="1" required placeholder="25000"></div>
+        <div class="field"><label>Tanggal</label><input id="txDate" type="date" required></div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit">Simpan Catatan</button>
+        <button class="soft-btn" type="button" id="cancelModal">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_NAME = 'MyFinanceStoryDB';
+const STORE_NAME = 'appState';
+const LEGACY_KEY = 'myFinanceStoryDataV1';
+const today = new Date().toISOString().slice(0, 10);
+
+const defaultState = {
+  name: 'Teman',
+  transactions: [],
+  goal: { name: 'Liburan impian', amount: 3000000, saved: 1500000 }
+};
+
+let state = JSON.parse(JSON.stringify(defaultState));
+
+// === DATABASE LAYER (INDEXEDDB + FALLBACK LOCALSTORAGE) ===
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject('No IndexedDB');
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbSave(data) {
+  try { localStorage.setItem(LEGACY_KEY, JSON.stringify(data)); } catch (e) {}
+  try {
+    const db = await openDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(data, 'main');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    document.getElementById('dbStatus').textContent = '● IndexedDB Tersimpan';
+  } catch (e) {
+    document.getElementById('dbStatus').textContent = '● Penyimpanan Lokal';
+  }
+}
+
+async function dbLoad() {
+  try {
+    const db = await openDB();
+    const saved = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get('main');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (saved) return saved;
+  } catch (e) {}
+
+  try {
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+    if (legacy) {
+      await dbSave(legacy);
+      return legacy;
+    }
+  } catch (e) {}
+
+  return JSON.parse(JSON.stringify(defaultState));
+}
+
+async function save() {
+  await dbSave(state);
+  render();
+}
+
+// === UI & RENDER LOGIC ===
+const money = n => 'Rp ' + Math.max(0, Number(n) || 0).toLocaleString('id-ID');
+const icons = {
+  'Makan & Minum': '🍽️', 'Belanja': '🛒', 'Transportasi': '🚗',
+  'Pendidikan': '📚', 'Hiburan': '🎟️', 'Gaji': '💼', 'Hadiah': '🎁', 'Lainnya': '⭐'
+};
+
+function totals() {
+  let income = 0, expense = 0;
+  state.transactions.forEach(t => t.type === 'income' ? income += +t.amount : expense += +t.amount);
+  return { income, expense, balance: income - expense };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => nav(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => nav(b.dataset.goto)));
+
+function formatDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function txHTML(t) {
+  return `<div class="transaction">
+    <div class="tx-icon">${icons[t.category] || '✨'}</div>
+    <div class="tx-detail"><strong>${escapeHTML(t.title)}</strong><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div>
+    <div class="tx-amount ${t.type === 'income' ? 'positive' : 'negative'}">${t.type === 'income' ? '+' : '−'} ${money(t.amount)}</div>
+    <button class="soft-btn" onclick="editTx('${t.id}')" aria-label="Edit">✎</button>
+    <button class="soft-btn" onclick="deleteTx('${t.id}')" aria-label="Hapus">×</button>
+  </div>`;
+}
+
+function render() {
+  const { income, expense, balance } = totals();
+  document.getElementById('userName').textContent = state.name || 'Teman';
+  document.getElementById('nameInput').value = state.name || '';
+  document.getElementById('balance').textContent = money(balance);
+  document.getElementById('balanceNote').textContent = balance >= 0
+    ? '↗ Keuanganmu sedang kamu bangun, sedikit demi sedikit'
+    : '↘ Yuk, atur kembali pengeluaranmu';
+  document.getElementById('incomeTotal').textContent = money(income);
+  document.getElementById('expenseTotal').textContent = money(expense);
+
+  const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('recentList').innerHTML = sorted.slice(0, 3).map(txHTML).join('')
+    || '<div class="empty">🌷 Belum ada transaksi. Yuk, mulai catat!</div>';
+  document.getElementById('allList').innerHTML = sorted.map(txHTML).join('')
+    || '<div class="empty">📖 Cerita keuanganmu dimulai dari catatan pertama.</div>';
+
+  const g = state.goal || { name: 'Target tabungan', amount: 0, saved: 0 };
+  const pct = g.amount ? Math.min(100, Math.round(g.saved / g.amount * 100)) : 0;
+  ['goalName', 'goalNameLarge'].forEach(id => document.getElementById(id).textContent = g.name);
+  ['goalSaved', 'goalSavedLarge'].forEach(id => document.getElementById(id).textContent = money(g.saved));
+  ['goalAmount', 'goalAmountLarge'].forEach(id => document.getElementById(id).textContent = money(g.amount));
+  ['goalProgress', 'goalProgressLarge'].forEach(id => document.getElementById(id).style.width = pct + '%');
+  ['goalPercent', 'goalPercentLarge'].forEach(id => document.getElementById(id).textContent = pct + '% terkumpul');
+  document.getElementById('goalInputName').value = g.name;
+  document.getElementById('goalInputAmount').value = g.amount;
+  document.getElementById('goalInputSaved').value = g.saved;
+
+  document.getElementById('reportIncome').textContent = money(income);
+  document.getElementById('reportExpense').textContent = money(expense);
+  document.getElementById('reportBalance').textContent = money(balance);
+  document.getElementById('reportMessage').textContent = state.transactions.length
+    ? `Kamu sudah mencatat ${state.transactions.length} transaksi. Total pemasukan ${money(income)} dan pengeluaran ${money(expense)}. ${balance >= 0 ? 'Pertahankan kebiasaan mencatat dan sisihkan uang untuk tujuanmu!' : 'Periksa kembali pengeluaran agar keuangan lebih seimbang.'}`
+    : 'Mulai tambahkan transaksi untuk melihat ringkasan keuanganmu.';
+  renderChart();
+}
+
+function renderChart() {
+  const select = document.getElementById('chartMonth');
+  const months = [...new Set(state.transactions.filter(t => t.type === 'expense').map(t => t.date.slice(0, 7)))].sort().reverse();
+  const current = select.value || new Date().toISOString().slice(0, 7);
+  select.innerHTML = [...new Set([current, ...months])].map(m => `<option value="${m}">${new Date(m + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</option>`).join('');
+  select.value = [...select.options].some(o => o.value === current) ? current : select.options[0]?.value || current;
+
+  const data = {};
+  state.transactions.filter(t => t.type === 'expense' && t.date.startsWith(select.value)).forEach(t => data[t.category] = (data[t.category] || 0) + Number(t.amount));
+  const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
+  const sum = entries.reduce((a, x) => a + x[1], 0);
+  document.getElementById('donutLabel').innerHTML = `${money(sum)}<br><small>Total</small>`;
+
+  const colors = ['#83b58e', '#52745d', '#e9c77e', '#e9a095', '#a9c5a5', '#b6a2d8'];
+  let offset = 0, parts = [];
+  entries.forEach(([k, v], i) => {
+    let end = offset + (sum ? v / sum * 100 : 0);
+    parts.push(`${colors[i % colors.length]} ${offset}% ${end}%`);
+    offset = end;
+  });
+  document.querySelector('.donut').style.background = entries.length ? `conic-gradient(${parts.join(',')})` : '#e8edf4';
+  document.getElementById('legend').innerHTML = entries.length
+    ? entries.slice(0, 6).map(([k, v], i) => `<div><span><i class="dot" style="background:${colors[i % colors.length]}"></i>${escapeHTML(k)}</span><b>${Math.round(v / sum * 100)}%</b></div>`).join('')
+    : '<div class="empty">Belum ada data</div>';
+}
+
+document.getElementById('chartMonth').addEventListener('change', renderChart);
+
+function openModal(t) {
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('txForm').reset();
+  document.getElementById('txId').value = t?.id || '';
+  document.getElementById('modalTitle').textContent = t ? 'Edit Catatan' : 'Tambah Catatan';
+  document.getElementById('txTitle').value = t?.title || '';
+  document.getElementById('txType').value = t?.type || 'expense';
+  document.getElementById('txCategory').value = t?.category || 'Makan & Minum';
+  document.getElementById('txAmount').value = t?.amount || '';
+  document.getElementById('txDate').value = t?.date || today;
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+document.getElementById('openAdd').onclick = () => openModal();
+document.getElementById('closeModal').onclick = closeModal;
+document.getElementById('cancelModal').onclick = closeModal;
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+document.getElementById('txForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('txId').value;
+  const t = {
+    id: id || String(Date.now()),
+    title: document.getElementById('txTitle').value.trim(),
+    type: document.getElementById('txType').value,
+    category: document.getElementById('txCategory').value,
+    amount: Number(document.getElementById('txAmount').value),
+    date: document.getElementById('txDate').value
+  };
+  if (id) state.transactions = state.transactions.map(x => x.id === id ? t : x);
+  else state.transactions.push(t);
+  await save();
+  closeModal();
+  showToast('Catatan berhasil disimpan ✨');
+});
+
+window.editTx = id => {
+  const t = state.transactions.find(x => x.id === id);
+  if (t) openModal(t);
+};
+
+window.deleteTx = async id => {
+  if (confirm('Hapus catatan ini?')) {
+    state.transactions = state.transactions.filter(x => x.id !== id);
+    await save();
+    showToast('Catatan dihapus');
+  }
+};
+
+document.getElementById('saveGoal').onclick = async () => {
+  const name = document.getElementById('goalInputName').value.trim();
+  const amount = Number(document.getElementById('goalInputAmount').value);
+  const saved = Number(document.getElementById('goalInputSaved').value);
+  if (!name || amount <= 0 || saved < 0) {
+    showToast('Periksa kembali data targetmu');
+    return;
+  }
+  state.goal = { name, amount, saved };
+  await save();
+  showToast('Target tabungan diperbarui 🌱');
+};
+
+document.getElementById('saveName').onclick = async () => {
+  const n = document.getElementById('nameInput').value.trim();
+  if (n) {
+    state.name = n;
+    await save();
+    showToast('Nama berhasil disimpan!');
+  }
+};
+
+// === EKSPOR & IMPOR BACKUP JSON ===
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `my-finance-story-backup-${today}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File backup berhasil diunduh 💾');
+};
+
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed.transactions)) throw new Error('Format tidak valid');
+    state = {
+      name: parsed.name || 'Teman',
+      transactions: parsed.transactions,
+      goal: parsed.goal || defaultState.goal
+    };
+    await save();
+    showToast('Data backup berhasil dipulihkan ✨');
+  } catch (err) {
+    showToast('File backup tidak valid');
+  }
+  e.target.value = '';
+};
+
+(async () => {
+  state = await dbLoad();
+  render();
+})();
+</script>
+</body>
+</html>
